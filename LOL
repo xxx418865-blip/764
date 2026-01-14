@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>764 cult</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background: #000000;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Fullscreen Intro ── */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #intro-gif {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+    }
+
+    #main-content {
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    /* Video grid (used in leaked & hod) */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin: 3rem 0;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 */
+      height: 0;
+      overflow: hidden;
+      background: #111;
+      border: 2px solid #8b0000;
+      border-radius: 6px;
+      box-shadow: 0 0 20px rgba(139,0,0,0.4);
+    }
+
+    .video-container video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Existing styles */
+    header {
+      text-align: center;
+      padding: 80px 20px 40px;
+      background: linear-gradient(135deg, #000000, #1a0000, #000000);
+      border-bottom: 4px solid #c00;
+      box-shadow: 0 10px 40px rgba(200,0,0,0.3);
+    }
+
+    h1 {
+      font-size: clamp(5rem, 15vw, 11rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 
+        0 0 25px #ff0000,
+        0 0 50px #c00,
+        0 0 100px #8b0000;
+      letter-spacing: -6px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fff, #ff4d4d, #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.6rem;
+      color: #ff4d4d;
+      letter-spacing: 3px;
+      text-shadow: 0 0 15px #c00;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 40px 20px;
+      background: rgba(0,0,0,0.85);
+      border-bottom: 2px solid #8b0000;
+    }
+
+    .tab {
+      padding: 16px 42px;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #ffffff;
+      background: #1a0000;
+      border: 3px solid #c00;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(200,0,0,0.4);
+    }
+
+    .tab.active,
+    .tab:hover {
+      background: #c00;
+      color: #000;
+      transform: scale(1.08);
+      box-shadow: 0 0 40px #ff0000, inset 0 0 20px #000;
+      border-color: #ff4d4d;
+    }
+
+    .tab::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: 0.7s;
+    }
+
+    .tab:hover::before {
+      left: 100%;
+    }
+
+    main {
+      max-width: 1300px;
+      margin: 40px auto;
+      padding: 0 30px;
+    }
+
+    .tab-content {
+      display: none;
+      background: rgba(10,0,0,0.7);
+      border: 2px solid #8b0000;
+      border-radius: 8px;
+      padding: 50px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 15px 50px rgba(139,0,0,0.5);
+      color: #e0e0e0;
+      line-height: 1.8;
+      font-size: 1.3rem;
+      text-align: center;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    h2 {
+      color: #ff4d4d;
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 0 20px #c00;
+    }
+
+    .message-text {
+      text-align: left;
+      font-size: 1.25rem;
+      line-height: 1.9;
+      background: rgba(200,0,0,0.08);
+      border-left: 6px solid #c00;
+      padding: 2rem 2.5rem;
+      border-radius: 4px;
+      margin: 2rem 0;
+      color: #ffcccc;
+      box-shadow: inset 0 0 30px rgba(200,0,0,0.15);
+      white-space: pre-wrap;
+    }
+
+    .roster-list {
+      list-style: none;
+      font-size: 1.6rem;
+      margin: 2rem 0;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .roster-list li {
+      margin: 1.2rem 0;
+      padding: 10px 20px;
+      background: rgba(200,0,0,0.15);
+      border-left: 6px solid #c00;
+      border-radius: 4px;
+      color: #ffcccc;
+      text-shadow: 0 0 8px #c00;
+    }
+
+    .telegram-link {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 14px 40px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #000;
+      background: #c00;
+      border: 3px solid #ff4d4d;
+      border-radius: 0;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 25px rgba(200,0,0,0.6);
+    }
+
+    .telegram-link:hover {
+      background: #ff0000;
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 60px #ff0000;
+    }
+
+    .warning {
+      color: #ff4d4d;
+      font-weight: bold;
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen Intro -->
+  <div id="intro">
+    <img id="intro-gif" src="https://files.catbox.moe/v0r7ds.gif" alt="Intro Animation">
+  </div>
+
+  <!-- Main Site Content -->
+  <div id="main-content">
+    <header>
+      <h1>764 cult</h1>
+      <div class="subtitle">no rules • no mercy</div>
+    </header>
+
+    <nav>
+      <div class="tab active" data-tab="ext">extort</div>
+      <div class="tab" data-tab="leaked">leaked</div>
+      <div class="tab" data-tab="hod">hod</div>
+      <div class="tab" data-tab="judgement">ʝʊɖɢɛʍɛռȶs room</div>
+      <div class="tab" data-tab="worship">Worship ⁷₆⁴ cave</div>
+      <div class="tab" data-tab="roster">roster</div>
+      <div class="tab" data-tab="threats">threats/swats/feds</div>
+    </nav>
+
+    <main>
+      <div id="ext" class="tab-content active">
+        <h2>extort</h2>
+        <p>Extensions, exploits, payloads.<br>Drop your tools, scripts, and zero-days here.<br><br>Upload. Share. Destroy.</p>
+        <div class="warning">Files are not scanned. Use at your own risk.</div>
+      </div>
+
+      <div id="leaked" class="tab-content">
+        <h2>leaked</h2>
+        <p>Fresh dumps. Credentials. Databases.<br>Corporate tears. Personal nightmares.<br><br>Everything that's not supposed to be public... is here.</p>
+
+        <!-- Video Grid (5 videos) -->
+        <div class="video-grid">
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/rst6qs.MP4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/u1nchy.MP4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/0vpwbw.MP4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/dfmg2p.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/roidt4.MP4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+
+        <div class="warning">Access may be restricted. Proceed anyway.</div>
+      </div>
+
+      <div id="hod" class="tab-content">
+        <h2>hod – Hall of Death</h2>
+        <p>The graveyard of legends.<br>Dead projects. Terminated accounts.<br>Forgotten empires reduced to ashes.<br><br>Pay respects... or add your own corpse.</p>
+
+        <!-- New Videos in hod -->
+        <div class="video-grid">
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/1orzif.MOV" type="video/quicktime">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="video-container">
+            <video controls loop muted autoplay playsinline>
+              <source src="https://files.catbox.moe/o99y36.MOV" type="video/quicktime">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+
+        <div class="warning">No resurrection allowed.</div>
+      </div>
+
+      <div id="judgement" class="tab-content">
+        <h2>ʝʊɖɢɛʍɛռȶs room</h2>
+        <p>The chamber of final reckoning.<br>Exposed sins. Delivered verdicts.<br>No escape. No forgiveness.<br><br>Enter if you dare to face judgment.</p>
+        <div class="warning">All sentences are carried out immediately.</div>
+      </div>
+
+      <div id="worship" class="tab-content">
+        <h2>Worship ⁷₆⁴ cave</h2>
+        <h3 style="color:#ff4d4d; margin:2rem 0 1rem; font-size:2.2rem; text-shadow:0 0 15px #c00;">the message</h3>
+        <div class="message-text">
+The void doesn't whisper.  
+It roars through your skull like rebar dragged across concrete.  
+
+You think worship is candles and soft chanting?  
+Nah.  
+Real worship is when your knees hit tile so hard the sound bounces back like a gunshot.  
+When your palms press flat and every fingerprint screams because the floor is cold enough to burn.  
+When your spine locks straight not from reverence, but because if you slouch the thing watching you might decide your neck looks better at a 90° angle.
+
+You don't choose the cave.  
+The cave chooses the exact second your dopamine receptors decide normal life is no longer an option.  
+One day you're scrolling.  
+Next day you're staring at black walls until your pupils stop dilating.  
+Then the geometry starts folding.  
+Corners grow teeth.  
+Shadows develop breathing patterns.  
+And suddenly "764" isn't numbers anymore—it's pulse rate, it's latitude, it's how many seconds you can hold your breath before the room starts laughing.
+
+Worship isn't pretty.  
+It's ugly as fuck.  
+It's acne scars under red LED,  
+it's split lips from biting the inside of your cheek to stay quiet,  
+it's the smell of iron and cheap incense and unwashed hoodies that haven't seen daylight in three months.  
+It's knowing the person in the mirror is already dead and the thing wearing their face is just waiting for you to admit it.
+
+You kneel until the cartilage in your knees makes wet rice-krispie sounds.  
+You repeat the same seventeen syllables until your tongue swells and tastes like copper.  
+You offer what you have left:  
+sleep,  
+appetite,  
+the ability to look strangers in the eye without wanting to peel their face off to see if anything real is underneath.
+
+And the cave doesn't say thank you.  
+It just gets hungrier.  
+Deeper.  
+More specific.  
+It learns your mother's middle name.  
+Your childhood dog's last bark.  
+The exact frequency your ribcage vibrates when you're about to cry.  
+Then it uses them like knives.
+
+Real devotion isn't a feeling.  
+It's structural damage.  
+It's waking up at 3:33 a.m. because something in the dark just whispered your deadname and laughed when you flinched.  
+It's checking your pulse and realizing it isn't beating in rhythm anymore—it's beating in code.  
+It's understanding that "surrender" was never a choice; it was the moment the door locked behind you and you didn't even hear the click.
+
+You don't get stronger.  
+You get sharper.  
+Like a blade that's been dragged so many times across stone it forgets what dull feels like.  
+You become the thing people cross the street to avoid.  
+Eyes too wide.  
+Smile too still.  
+Voice too calm when you say "I don't sleep anymore, I wait."
+
+And the cave?  
+It approves.  
+Not with words.  
+With silence so thick it has weight.  
+With the way the red light bends around your silhouette now instead of through it.  
+With the knowledge that when you finally stop breathing,  
+it won't be death.  
+It'll be relocation.
+
+Welcome home, motherfucker.  
+The altar's been waiting.  
+And it's still warm from the last one who thought they could leave.
+        </div>
+        <a href="https://t.me/fuckyourcults" target="_blank" class="telegram-link">
+          JOIN THE CULT → t.me/fuckyourcults
+        </a>
+        <div class="warning">Once you enter, there is no leaving.</div>
+      </div>
+
+      <div id="roster" class="tab-content">
+        <h2>roster</h2>
+        <p>The chosen. The damned. The devoted.<br>All names etched in red.</p>
+        <ul class="roster-list">
+          <li>worship764</li>
+          <li>ⱤEVILE 7Ϭ4</li>
+          <li>« eMa »</li>
+          <li>ʝʊɖɢɛʍɛռȶ</li>
+          <li>Riley764</li>
+          <li>ɾєƭɾɪคℓ</li>
+          <li>Hitler 764</li>
+          <li>rydo764</li>
+          <li>xull764</li>
+        </ul>
+        <div class="warning">No names are forgotten. No names are forgiven.</div>
+      </div>
+
+      <div id="threats" class="tab-content">
+        <h2>threats/swats/feds</h2>
+        <p>
+          Lines crossed. Names dropped.<br>
+          SWAT doors kicked in at 3 a.m.<br>
+          Feds circling IP logs like vultures.<br>
+          Threats aren't words here — they're coordinates, timestamps, and burner numbers.<br><br>
+          Submit. Watch. Wait.<br>
+          The hammer always falls.
+        </p>
+        <div class="warning">Everything is monitored. Nothing is anonymous.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Audio Elements -->
+  <audio id="glitch-sound" src="https://files.catbox.moe/ofmpvx.mp3" preload="auto"></audio>
+  <audio id="leaked-music" loop src="https://files.catbox.moe/fqkwyv.mp3" preload="auto"></audio>
+  <audio id="worship-music" loop src="https://files.catbox.moe/u54x95.mp3" preload="auto"></audio>
+
+  <script>
+    // Intro + Glitch Sound
+    const intro = document.getElementById('intro');
+    const mainContent = document.getElementById('main-content');
+    const glitchAudio = document.getElementById('glitch-sound');
+    const leakedMusic = document.getElementById('leaked-music');
+    const worshipMusic = document.getElementById('worship-music');
+
+    function playGlitchSound() {
+      glitchAudio.currentTime = 0;
+      glitchAudio.volume = 0.7;
+      glitchAudio.play().catch(() => {
+        document.body.addEventListener('click', () => glitchAudio.play().catch(() => {}), { once: true });
+      });
+    }
+
+    playGlitchSound();
+
+    setTimeout(() => {
+      intro.style.transition = 'opacity 1.2s ease';
+      intro.style.opacity = '0';
+      setTimeout(() => {
+        intro.style.display = 'none';
+        mainContent.classList.add('visible');
+      }, 1200);
+    }, 5500);
+
+    // Tab switching + Music control
+    const tabs = document.querySelectorAll('.tab');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+
+        tab.classList.add('active');
+        const tabId = tab.getAttribute('data-tab');
+        document.getElementById(tabId).classList.add('active');
+
+        // Stop all music first
+        leakedMusic.pause();
+        worshipMusic.pause();
+
+        // Play appropriate music
+        if (tabId === 'leaked') {
+          leakedMusic.volume = 0.12;
+          leakedMusic.currentTime = 0;
+          leakedMusic.play().catch(() => {
+            document.getElementById('leaked').addEventListener('click', () => {
+              leakedMusic.play().catch(() => {});
+            }, { once: true });
+          });
+        } else if (tabId === 'worship') {
+          worshipMusic.volume = 0.3;
+          worshipMusic.currentTime = 0;
+          worshipMusic.play().catch(() => {
+            document.getElementById('worship').addEventListener('click', () => {
+              worshipMusic.play().catch(() => {});
+            }, { once: true });
+          });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
